@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Varda Apartment — SQS 105 Brasília · 3D Walkthrough</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c9623b'/%3E%3Crect x='7' y='7' width='8' height='8' rx='1' fill='%23f4efe6'/%3E%3Crect x='17' y='7' width='8' height='8' rx='1' fill='%23f4efe6'/%3E%3Crect x='7' y='17' width='8' height='8' rx='1' fill='%23f4efe6'/%3E%3Crect x='17' y='17' width='8' height='8' rx='1' fill='%23f4efe6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div id="loading-overlay">
+    <div class="loader-card">
+      <div class="loader-eyebrow">SQS 105 · BRASÍLIA · 1961 / 2025</div>
+      <h1>Apartamento Varda</h1>
+      <p id="loading-status">Loading architectural geometry &amp; lightmaps…</p>
+      <div class="loader-bar"><div id="loading-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div class="hud-top-left">
+      <div class="brand-line">ESQUADRA ARQUITETOS · 2025</div>
+      <div class="title-line">Apartamento Varda</div>
+      <div class="meta-line">
+        <span id="room-label">01 · Sala de estar</span>
+        <span class="dot">·</span>
+        <span>3º Andar (+9.2m)</span>
+        <span class="dot">·</span>
+        <span id="compass-label">NE 45°</span>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="mood-group" role="group" aria-label="Time of day">
+        <button data-mood="day" class="mood-btn active">Day</button>
+        <button data-mood="dusk" class="mood-btn">Dusk</button>
+        <button data-mood="night" class="mood-btn">Night</button>
+      </div>
+      <button id="btn-quality" class="pill-btn active" title="Toggle Ultra (D5 Post + AO + Bloom) vs Fast">Ultra (D5)</button>
+      <button id="btn-compare" class="pill-btn" title="Toggle listing photo comparison">Compare Photo</button>
+      <button id="btn-muxarabi" class="pill-btn" title="Toggle all 4 Muxarabi panels (M)">Muxarabi [M]</button>
+    </div>
+
+    <div id="crosshair"></div>
+    <div id="door-prompt" class="hidden">Press <kbd>E</kbd> or Click — <span id="door-prompt-name"></span></div>
+
+    <div id="compare-panel" class="hidden">
+      <div class="compare-head">
+        <span id="compare-title">Listing Photo — © Joana França / ArchDaily</span>
+        <button id="compare-close">✕</button>
+      </div>
+      <img id="compare-img" src="" alt="ArchDaily reference photo" />
+      <div class="compare-opacity">
+        <span>Overlay</span>
+        <input id="compare-slider" type="range" min="0" max="100" value="100" />
+      </div>
+    </div>
+
+    <div class="hud-bottom-center">
+      <div id="shot-bar" class="shot-bar"></div>
+      <div class="controls-hint">Click to look · <kbd>WASD</kbd> walk · <kbd>Shift</kbd> sprint · <kbd>E</kbd> doors · <kbd>M</kbd> muxarabi · <kbd>1–7</kbd> photo spots · <kbd>Esc</kbd> cursor</div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <canvas id="minimap" width="180" height="156"></canvas>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

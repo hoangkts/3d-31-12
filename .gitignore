@@ -1,0 +1,23 @@
+# Dependencies & build output (deployed separately to gh-pages)
+web/node_modules/
+web/dist/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+
+# Blender backups & intermediate raw HDRs
+*.blend1
+*.blend2
+*.hdr
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs & env
+*.log
+.env
+.env.*
