@@ -41,6 +41,16 @@ Interactive, real-scale 3D walkthrough of **Apartamento Varda** (Esquadra Arquit
 | **Ultra (D5) / Fast** | Chuyển chế độ chất lượng hậu kỳ D5 |
 | **Compare Photo** | Bật lớp phủ so sánh trực tiếp với ảnh gốc |
 
+### Điện thoại / Mobile Touch Controls
+
+| Thao tác | Chức năng |
+| --- | --- |
+| Joystick trái | Di chuyển 360° (tiến/lùi/trái/phải, có va chạm tường & cửa) |
+| Joystick phải | Xoay góc nhìn mượt (trái/phải/lên/xuống) — dùng đồng thời 2 tay |
+| Chụm 2 ngón (pinch) | Phóng to / thu nhỏ (zoom FOV) |
+| Chạm trực tiếp vào cửa | Đóng / mở cửa tương tác |
+| Nút `☰` | Mở menu nhanh (`Ultra (D5)`, `Compare Photo`, `Muxarabi`, `Minimap`, `Fullscreen`) |
+
 ## Chạy cục bộ / Local Development
 
 ```bash

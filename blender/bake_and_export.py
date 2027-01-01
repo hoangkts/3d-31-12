@@ -37,12 +37,12 @@ def setup_cycles_metal(samples=96):
         scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
     except Exception:
         pass
-    scene.cycles.max_bounces = 8
-    scene.cycles.diffuse_bounces = 4
+    scene.cycles.max_bounces = 10
+    scene.cycles.diffuse_bounces = 6
     scene.cycles.glossy_bounces = 2
     scene.cycles.transmission_bounces = 4
     scene.cycles.transparent_max_bounces = 8
-    scene.cycles.sample_clamp_indirect = 7.0
+    scene.cycles.sample_clamp_indirect = 10.0
 
 
 def build_uv2_atlas(objs, atlas_name, res, pack_margin=0.003):
@@ -216,34 +216,34 @@ def _add_architectural_practicals(scale=1.0):
 def setup_lighting_mood(mood):
     clear_lights()
     if mood == "day":
-        # Real physical Nishita sky + crisp NE morning sunbeam + controlled soft bounce (NO flood washout!)
-        setup_world_nishita(elev_deg=34, rot_deg=220, strength=0.62)
-        add_sun("Sun_NE", (0.28, -0.78, 0.56), (1.0, 0.95, 0.86), energy=4.8, angle_deg=1.2)
-        add_area("Portal_NE_Living", (7.0, -0.55, 1.55), (7.0, 5.2, 1.25), 7.6, 2.00, (0.94, 0.97, 1.0), energy=85.0)
-        add_area("Portal_NE_Office", (12.1, -0.55, 1.55), (12.1, 3.2, 1.25), 3.0, 2.00, (0.94, 0.97, 1.0), energy=36.0)
-        add_area("Portal_NE_Guest", (1.8, -0.55, 1.55), (1.8, 4.0, 1.25), 3.0, 2.00, (0.94, 0.97, 1.0), energy=32.0)
-        # Warm terracotta courtyard bounce through rear SW cobogós (creates subtle natural warm/cool cross-light!)
-        add_area("Portal_SW_Master", (3.5, 12.9, 1.55), (3.5, 8.0, 1.15), 6.6, 1.95, (1.0, 0.86, 0.72), energy=95.0)
-        add_area("Portal_SW_Kitchen", (10.8, 12.9, 1.60), (9.4, 6.8, 1.05), 3.8, 1.85, (1.0, 0.86, 0.70), energy=80.0)
-        add_area("Portal_SW_Laundry", (7.9, 12.4, 1.75), (7.9, 9.2, 1.15), 1.8, 1.35, (0.96, 0.95, 0.92), energy=32.0)
-        # Subtle under-cabinet LED accent + deep windowless room fills ONLY (zero Fill_KitchenCore!)
-        add_area("LED_KitchenDay", (7.10, 7.25, 1.50), (7.38, 7.25, 0.88), 0.14, 3.3, (1.0, 0.88, 0.70), energy=18.0)
-        add_area("Fill_BathSocial", (5.4, 6.4, 2.52), (5.4, 6.3, 0.2), 1.5, 1.7, (1.0, 0.97, 0.92), energy=48.0)
-        add_area("Fill_BathSuite", (1.3, 6.5, 2.52), (1.3, 6.5, 0.2), 1.5, 1.7, (1.0, 0.97, 0.92), energy=42.0)
-        add_area("Fill_Hall", (3.4, 6.2, 2.52), (3.4, 6.2, 0.2), 1.3, 1.7, (1.0, 0.97, 0.92), energy=26.0)
+        # Bright sunlit airy Brasília daylight matching Joana França / ArchDaily photography!
+        setup_world_nishita(elev_deg=38, rot_deg=220, strength=1.45)
+        add_sun("Sun_NE", (0.28, -0.78, 0.56), (1.0, 0.96, 0.90), energy=7.5, angle_deg=1.4)
+        add_area("Portal_NE_Living", (7.0, -0.55, 1.55), (7.0, 5.2, 1.25), 7.8, 2.05, (0.96, 0.98, 1.0), energy=480.0)
+        add_area("Portal_NE_Office", (12.1, -0.55, 1.55), (12.1, 3.2, 1.25), 3.0, 2.05, (0.96, 0.98, 1.0), energy=180.0)
+        add_area("Portal_NE_Guest", (1.8, -0.55, 1.55), (1.8, 4.0, 1.25), 3.0, 2.05, (0.96, 0.98, 1.0), energy=160.0)
+        # Bright warm sunlit terracotta courtyard bounce through rear SW cobogós!
+        add_area("Portal_SW_Master", (3.5, 12.9, 1.55), (3.5, 8.0, 1.15), 6.6, 1.98, (1.0, 0.91, 0.80), energy=520.0)
+        add_area("Portal_SW_Kitchen", (10.8, 12.9, 1.60), (9.4, 6.8, 1.05), 3.8, 1.90, (1.0, 0.91, 0.78), energy=440.0)
+        add_area("Portal_SW_Laundry", (7.9, 12.4, 1.75), (7.9, 9.2, 1.15), 1.8, 1.40, (0.98, 0.97, 0.94), energy=180.0)
+        # Subtle under-cabinet LED accent + luminous white marble bathroom fills
+        add_area("LED_KitchenDay", (7.10, 7.25, 1.50), (7.38, 7.25, 0.88), 0.14, 3.3, (1.0, 0.89, 0.72), energy=32.0)
+        add_area("Fill_BathSocial", (5.4, 6.4, 2.52), (5.4, 6.3, 0.2), 1.5, 1.7, (1.0, 0.98, 0.95), energy=140.0)
+        add_area("Fill_BathSuite", (1.3, 6.5, 2.52), (1.3, 6.5, 0.2), 1.5, 1.7, (1.0, 0.98, 0.95), energy=120.0)
+        add_area("Fill_Hall", (3.4, 6.2, 2.52), (3.4, 6.2, 0.2), 1.3, 1.7, (1.0, 0.98, 0.95), energy=75.0)
 
     elif mood == "dusk":
-        setup_world_color((0.12, 0.14, 0.34), 0.38)
+        setup_world_color((0.12, 0.14, 0.34), 0.42)
         # Fiery low Brasília sunset blasting straight through the SW rear red ceramic cobogós!
-        add_sun("Sun_SW_Dusk", (-0.18, 0.96, 0.16), (1.0, 0.48, 0.16), energy=9.5, angle_deg=1.4)
-        add_area("Portal_NE_Dusk", (7.0, -0.55, 1.55), (7.0, 4.5, 1.15), 8.2, 2.00, (0.34, 0.44, 0.82), energy=42.0)
-        add_area("Portal_SW_Dusk", (6.5, 12.9, 1.55), (6.5, 7.5, 1.10), 11.5, 1.95, (1.0, 0.48, 0.18), energy=95.0)
-        _add_architectural_practicals(scale=0.68)
+        add_sun("Sun_SW_Dusk", (-0.18, 0.96, 0.16), (1.0, 0.48, 0.16), energy=11.0, angle_deg=1.4)
+        add_area("Portal_NE_Dusk", (7.0, -0.55, 1.55), (7.0, 4.5, 1.15), 8.2, 2.00, (0.34, 0.44, 0.82), energy=55.0)
+        add_area("Portal_SW_Dusk", (6.5, 12.9, 1.55), (6.5, 7.5, 1.10), 11.5, 1.95, (1.0, 0.48, 0.18), energy=130.0)
+        _add_architectural_practicals(scale=0.88)
 
     elif mood == "night":
         # TRUE MOODY D5 NIGHT INTERIOR — deep indigo night sky + warm directional 2700K track spotlights!
         setup_world_color((0.015, 0.02, 0.05), 0.06)
-        _add_architectural_practicals(scale=1.05)
+        _add_architectural_practicals(scale=1.15)
 
 
 def bake_pass(objs, img_name, out_hdr, res, samples, bake_margin, bake_type="DIFFUSE"):
@@ -279,7 +279,7 @@ def bake_pass(objs, img_name, out_hdr, res, samples, bake_margin, bake_type="DIF
                         orig_sock = out_n.inputs["Surface"].links[0].from_socket
                         ao_n = nt.nodes.new("ShaderNodeAmbientOcclusion")
                         ao_n.samples = 12
-                        ao_n.inputs["Distance"].default_value = 0.55
+                        ao_n.inputs["Distance"].default_value = 0.20
                         emit_n = nt.nodes.new("ShaderNodeEmission")
                         nt.links.new(ao_n.outputs["AO"], emit_n.inputs["Color"])
                         nt.links.new(emit_n.outputs["Emission"], out_n.inputs["Surface"])
@@ -395,9 +395,9 @@ def run():
         for o in glass_objs + door_objs:
             o.hide_render = True
             o.visible_shadow = False
-        bake_pass(shell_main, f"{mood}_sm", os.path.join(OUT_LM_DIR, f"{mood}_shell_main.hdr"), 2048, 96, 16)
-        bake_pass(shell_detail, f"{mood}_sd", os.path.join(OUT_LM_DIR, f"{mood}_shell_detail.hdr"), 1024, 48, 6)
-        bake_pass(furn_main, f"{mood}_fm", os.path.join(OUT_LM_DIR, f"{mood}_furn_main.hdr"), 2048, 96, 16)
+        bake_pass(shell_main, f"{mood}_sm", os.path.join(OUT_LM_DIR, f"{mood}_shell_main.hdr"), 2048, 128, 16)
+        bake_pass(shell_detail, f"{mood}_sd", os.path.join(OUT_LM_DIR, f"{mood}_shell_detail.hdr"), 1024, 64, 6)
+        bake_pass(furn_main, f"{mood}_fm", os.path.join(OUT_LM_DIR, f"{mood}_furn_main.hdr"), 2048, 128, 16)
 
         # Render 360° interior HDRI with glass & doors visible!
         for o in glass_objs + door_objs:

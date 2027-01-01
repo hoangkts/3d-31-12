@@ -520,8 +520,8 @@ def build_apartment():
         x_start=0.28, x_end=6.56, y_front=11.62, depth=0.16, z_start=0.60, z_end=2.45,
         cutouts=[(4.22, 5.14, 0.88, 1.80), (1.30, 2.15, 0.88, 1.80)]
     )
-    # Inner white aluminum sliding acoustic glass windows (NO mid-height horizontal bar!) + blind pelmet
-    build_sliding_acoustic_window(bm_alum, bm_glass, 0.21, 6.66, 11.44, 0.58, 2.46, stiles=(2.85, 5.75))
+    # Inner white aluminum sliding acoustic glass windows (perimeter only — NO mid mullions!) + blind pelmet
+    build_sliding_acoustic_window(bm_alum, bm_glass, 0.21, 6.66, 11.44, 0.58, 2.46, stiles=())
     add_box(bm_alum, 0.21, 11.28, 2.44, 6.66, 11.42, 2.60)
 
     # Central structural concrete wall pier between Master Suite 08 & Kitchen/Laundry 02/03
@@ -723,39 +723,39 @@ def build_apartment():
     # Lush sculpted Monstera deliciosa plant near column/window (X=4.75, Y=0.46)
     add_monstera_vase(bm_cream_c, bm_plant, bm_plant_l, 4.75, 0.46, 0.60, scale=1.0, pot=True)
 
-    # Floating vertical fluted light-concrete bar/credenza (X=5.10..9.10, Y=4.92..5.38, matches 00_photo_15.jpg!)
-    add_box(bm_lacq, 5.10, 4.96, 0.0, 6.55, 5.34, 0.24)  # white recessed plinth
-    add_box(bm_fluted_light, 5.10, 4.92, 0.24, 9.10, 5.38, 0.92, bevel=0.006)
-    add_box(bm_lacq, 5.13, 4.95, 0.90, 9.07, 5.35, 0.935)  # glossy stone top tray
-    # 2 Thin-Framed Gallery Paintings resting above left half of concrete bar (replaces black monoliths!)
+    # Floating vertical fluted light-concrete bar/credenza (Y=4.78..5.19 — clears Bath 06 south wall!)
+    add_box(bm_lacq, 5.10, 4.82, 0.0, 6.55, 5.17, 0.24)  # white recessed plinth
+    add_box(bm_fluted_light, 5.10, 4.78, 0.24, 9.10, 5.19, 0.92, bevel=0.006)
+    add_box(bm_lacq, 5.13, 4.80, 0.90, 9.07, 5.17, 0.935)  # glossy stone top tray
+    # 2 Thin-Framed Gallery Paintings on Living wall LEFT of bar (clean bare wall above bar in Shot #1!)
     bm_ba1 = bmesh.new()
-    bm_ba1.faces.new([bm_ba1.verts.new((5.22, 5.085, 0.95)), bm_ba1.verts.new((5.74, 5.085, 0.95)),
-                      bm_ba1.verts.new((5.74, 5.085, 1.56)), bm_ba1.verts.new((5.22, 5.085, 1.56))])
-    planar_uv_quad(bm_ba1, Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((5.22, 5.085, 0.95)), 0.52, 0.61)
+    bm_ba1.faces.new([bm_ba1.verts.new((4.52, 5.14, 0.95)), bm_ba1.verts.new((4.98, 5.14, 0.95)),
+                      bm_ba1.verts.new((4.98, 5.14, 1.54)), bm_ba1.verts.new((4.52, 5.14, 1.54))])
+    planar_uv_quad(bm_ba1, Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((4.52, 5.14, 0.95)), 0.46, 0.59)
     _finalize_obj(bm_ba1, "Furn_BarArt_2", mats["art_bar_gallery2"], col_furn_main, do_uv=False)
-    add_box(bm_black, 5.20, 5.09, 0.935, 5.76, 5.125, 1.58)
+    add_box(bm_black, 4.50, 5.145, 0.935, 5.00, 5.175, 1.56)
 
     bm_ba2 = bmesh.new()
-    bm_ba2.faces.new([bm_ba2.verts.new((5.84, 5.055, 0.95)), bm_ba2.verts.new((6.44, 5.055, 0.95)),
-                      bm_ba2.verts.new((6.44, 5.055, 1.72)), bm_ba2.verts.new((5.84, 5.055, 1.72))])
-    planar_uv_quad(bm_ba2, Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((5.84, 5.055, 0.95)), 0.60, 0.77)
+    bm_ba2.faces.new([bm_ba2.verts.new((5.06, 5.14, 0.95)), bm_ba2.verts.new((5.60, 5.14, 0.95)),
+                      bm_ba2.verts.new((5.60, 5.14, 1.72)), bm_ba2.verts.new((5.06, 5.14, 1.72))])
+    planar_uv_quad(bm_ba2, Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((5.06, 5.14, 0.95)), 0.54, 0.77)
     _finalize_obj(bm_ba2, "Furn_BarArt_1", mats["art_bar_gallery1"], col_furn_main, do_uv=False)
-    add_box(bm_black, 5.82, 5.06, 0.935, 6.46, 5.095, 1.74)
+    add_box(bm_black, 5.04, 5.145, 0.935, 5.62, 5.175, 1.74)
 
-    # Bar bottles & crystal glassware on top of concrete bar (richer colorful left cluster!)
-    for (bx_, by_, bh_, bb) in [(5.46, 5.20, 0.30, bm_bot_a), (5.58, 5.24, 0.26, bm_bot_g), (5.70, 5.19, 0.33, bm_bot_b),
-                                 (5.84, 5.25, 0.28, bm_bot_a), (5.98, 5.20, 0.31, bm_bot_g), (6.12, 5.24, 0.27, bm_bot_b),
-                                 (6.28, 5.21, 0.32, bm_steel), (6.44, 5.19, 0.29, bm_bot_a), (6.58, 5.22, 0.26, bm_bot_g)]:
+    # Bar bottles & crystal glassware on top of concrete bar (centered along Y=4.96..5.08!)
+    for (bx_, by_, bh_, bb) in [(5.46, 5.01, 0.30, bm_bot_a), (5.58, 5.05, 0.26, bm_bot_g), (5.70, 5.00, 0.33, bm_bot_b),
+                                 (5.84, 5.06, 0.28, bm_bot_a), (5.98, 5.01, 0.31, bm_bot_g), (6.12, 5.05, 0.27, bm_bot_b),
+                                 (6.28, 5.02, 0.32, bm_steel), (6.44, 5.00, 0.29, bm_bot_a), (6.58, 5.03, 0.26, bm_bot_g)]:
         add_lathe(bb, bx_, by_, 0.935, [(0.041, 0.0), (0.042, bh_ * 0.62), (0.017, bh_ * 0.78), (0.016, bh_)], segs=16)
         if bb is not bm_steel:
             add_cyl(bm_cream_c, bx_, by_, 0.935 + 0.07, 0.935 + 0.16, 0.0432, 0.0432, segs=16)
     # Smooth lathe wine glasses & tumblers cluster (X=7.6..8.7)
     for gx in [7.72, 7.86, 8.00, 8.14, 8.28, 8.42, 8.56]:
-        add_lathe(bm_crystal, gx, 5.12, 0.935, [(0.036, 0.0), (0.036, 0.005), (0.005, 0.012), (0.005, 0.11), (0.038, 0.145), (0.043, 0.195), (0.038, 0.22)], segs=16, cap_bottom=True)
+        add_lathe(bm_crystal, gx, 4.94, 0.935, [(0.036, 0.0), (0.036, 0.005), (0.005, 0.012), (0.005, 0.11), (0.038, 0.145), (0.043, 0.195), (0.038, 0.22)], segs=16, cap_bottom=True)
     for tx in [7.80, 7.92, 8.04, 8.16]:
-        add_lathe(bm_crystal, tx, 5.25, 0.935, [(0.031, 0.0), (0.035, 0.09)], segs=14)
+        add_lathe(bm_crystal, tx, 5.06, 0.935, [(0.031, 0.0), (0.035, 0.09)], segs=14)
     # Sculpted Monstera vase on far left of bar
-    add_monstera_vase(bm_crystal, bm_plant, bm_plant_l, 5.32, 5.14, 0.935, scale=0.82, pot=False)
+    add_monstera_vase(bm_crystal, bm_plant, bm_plant_l, 5.30, 4.97, 0.935, scale=0.84, pot=False)
 
     # Living Area Rug
     add_box(bm_rug, 4.35, 1.65, 0.0, 7.35, 4.35, 0.012)
@@ -882,9 +882,9 @@ def build_apartment():
     # Marble Countertop & Backsplash (Z=0.87..0.90, backsplash Z=0.90..1.52)
     add_box(bm_marb, 6.92, 5.42, 0.87, 7.59, 9.15, 0.905, bevel=0.004)
     add_box(bm_marb, 6.92, 5.42, 0.90, 6.945, 9.15, 1.54)
-    # Recessed pill handles + crisp vertical door seams on lower freijó cabinet fronts (15_photo_17.jpg)
+    # Crisp wide recessed pill handles + vertical door seams on lower freijó cabinet fronts (15_photo_17.jpg)
     for hy in [6.35, 6.92, 7.50, 8.10, 8.75]:
-        add_box(bm_walnut, 7.552, hy - 0.08, 0.72, 7.565, hy + 0.08, 0.752, bevel=0.004)
+        add_box(bm_walnut, 7.552, hy - 0.08, 0.722, 7.566, hy + 0.08, 0.758, bevel=0.006)
     for sy in [6.08, 6.64, 7.22, 7.80, 8.42, 8.95]:
         add_box(bm_walnut, 7.558, sy - 0.003, 0.08, 7.566, sy + 0.003, 0.87)
     # Detailed Stainless Espresso Machine (Y=5.74) + 2 white espresso cups on saucers
@@ -918,52 +918,83 @@ def build_apartment():
     # Crisp vertical cabinet door seams
     for sy in [5.95, 6.48, 7.01, 7.54, 8.07, 8.60]:
         add_box(bm_walnut, 7.295, sy - 0.004, 1.52, 7.306, sy + 0.004, 2.22)
+    # Subtle white plaster frieze strip above upper freijó cabinets (15_photo_17.jpg!)
+    add_box(bm_lacq, 6.92, 5.42, 2.22, 6.96, 9.08, 2.75)
 
-    # Tall White Cabinetry Wall along Slanted East Wall (depth ~0.62m inward from slanted wall!)
-    # Matches 00_photo_15.jpg right side: entry niche, white pantry doors, AC + microwave + wine cooler, fridge!
-    cab_ang = math.degrees(math.atan2(11.79 - 3.63, 12.98 - 11.67))  # ~80.8 deg
-    # Entry niche (Y=5.22..6.15)
-    def east_cab_box(ya, yb, d_in, z0, z1, target_bm):
-        x_a = slanted_x(ya) - 0.10 - d_in * 0.5
-        x_b = slanted_x(yb) - 0.10 - d_in * 0.5
-        L = math.hypot(x_b - x_a, yb - ya)
-        cx, cy = (x_a + x_b) * 0.5, (ya + yb) * 0.5
-        add_rotated_box(target_bm, cx, cy, z0, z1, L, d_in, yaw_deg=cab_ang, bevel=0.004)
+    # Tall White Cabinetry Wall — ORTHOGONAL FRONT at X_FRONT = 11.18, backing flush into slanted east wall!
+    # Matches 00_photo_15.jpg right side AND 18_plan (slanted wall stays exposed in foyer Y=3.55..5.22 & laundry Y=10.48..11.79!)
+    X_FRONT = 11.18
+    def east_cab_ortho(ya, yb, z0, z1, target_bm, x_front=X_FRONT):
+        xa_back = slanted_x(ya) - 0.08
+        xb_back = slanted_x(yb) - 0.08
+        add_poly_slab(target_bm, [(x_front, ya), (xa_back, ya), (xb_back, yb), (x_front, yb)], z0, z1)
 
-    east_cab_box(5.22, 6.18, 0.58, 0.0, 0.90, bm_lacq)   # niche bottom drawers
-    east_cab_box(5.22, 6.18, 0.58, 1.72, 2.46, bm_lacq)  # niche top cabinet
-    east_cab_box(5.22, 5.26, 0.58, 0.90, 1.72, bm_lacq)  # niche side cheek
-    east_cab_box(6.18, 7.05, 0.62, 0.0, 2.46, bm_lacq)   # tall white pantry door
-    east_cab_box(7.05, 7.90, 0.62, 0.0, 1.38, bm_lacq)   # lower wine-cooler housing
-    east_cab_box(7.05, 7.90, 0.56, 1.38, 1.98, bm_black) # recessed microwave niche
-    east_cab_box(7.05, 7.90, 0.62, 1.98, 2.46, bm_lacq)  # upper AC slot surround
-    east_cab_box(7.10, 7.85, 0.30, 2.12, 2.40, bm_white_c) # split AC unit
-    east_cab_box(7.90, 8.75, 0.62, 0.0, 2.46, bm_lacq)   # tall white pantry 2
-    east_cab_box(8.75, 9.60, 0.68, 0.0, 1.88, bm_steel)  # stainless refrigerator
-    east_cab_box(8.75, 9.60, 0.62, 1.88, 2.46, bm_lacq)  # cabinet above fridge
-    east_cab_box(9.60, 10.55, 0.62, 0.0, 2.46, bm_lacq)  # laundry tall broom pantry
-    # Tall white cabinetry vertical door seam grooves + recessed circular pulls!
-    for sy in [5.70, 6.18, 6.62, 7.05, 7.90, 8.32, 8.75, 9.60, 10.08]:
-        sx_w = slanted_x(sy) - 0.72
-        add_rotated_box(bm_grey, sx_w, sy, 0.02, 2.44, 0.008, 0.02, yaw_deg=cab_ang)
-    for (py_, pz_) in [(5.70, 0.42), (5.70, 0.74), (6.52, 1.05), (6.72, 1.05), (8.22, 1.05), (8.42, 1.05), (9.98, 1.05)]:
-        px_w = slanted_x(py_) - 0.735
-        add_rotated_box(bm_grey, px_w, py_, pz_, pz_ + 0.045, 0.045, 0.015, yaw_deg=cab_ang)
-    # Stainless fridge two-door split + vertical bar handles
-    fr_x = slanted_x(9.18) - 0.785
-    add_rotated_box(bm_black, fr_x, 9.18, 0.76, 0.78, 0.66, 0.018, yaw_deg=cab_ang)
-    add_rotated_box(bm_steel_dk, fr_x - 0.02, 8.95, 0.88, 1.48, 0.02, 0.03, yaw_deg=cab_ang)
-    # Small wooden bird sculpture + ceramic vase with sprigs in open entry niche
-    nx_c, ny_c = slanted_x(5.70) - 0.38, 5.70
-    add_cyl(bm_cream_c, nx_c, ny_c, 0.90, 1.20, 0.07, 0.04, segs=14)
-    add_cyl(bm_walnut, nx_c - 0.04, ny_c + 0.22, 0.90, 0.98, 0.035, 0.025, segs=10)
-    add_rotated_box(bm_oak, nx_c - 0.04, ny_c + 0.22, 0.98, 1.06, 0.14, 0.04, yaw_deg=25)
-    # Wine cooler glass face + interior horizontal wire racks
-    wcx, wcy = slanted_x(7.48) - 0.72, 7.48
-    add_rotated_box(bm_black, wcx, wcy, 0.14, 0.88, 0.52, 0.03, yaw_deg=cab_ang)
-    for wz in [0.30, 0.45, 0.60, 0.74]:
-        add_rotated_box(bm_steel, wcx + 0.03, wcy, wz, wz + 0.01, 0.42, 0.06, yaw_deg=cab_ang)
-    add_rotated_box(bm_crystal, wcx - 0.02, wcy, 0.18, 0.84, 0.44, 0.02, yaw_deg=cab_ang)
+    def add_circ_pull_x(x_pos, y_pos, z_pos):
+        m_p = Matrix.Translation((x_pos, y_pos, z_pos)) @ Matrix.Rotation(math.pi * 0.5, 4, "Y")
+        bmesh.ops.create_cone(bm_grey, cap_ends=True, segments=16, radius1=0.022, radius2=0.022, depth=0.012, matrix=m_p)
+
+    # Entry niche (Y=5.22..6.16): shoe shelf + 2 drawers + open display recess + upper 2-door cabinet
+    east_cab_ortho(5.22, 6.16, 0.30, 0.90, bm_lacq)     # 2 drawers
+    east_cab_ortho(5.22, 6.16, 0.90, 1.76, bm_lacq, x_front=11.62) # recessed back wall of display niche
+    east_cab_ortho(5.22, 5.25, 0.0, 2.46, bm_lacq)      # south cheek panel
+    east_cab_ortho(5.22, 6.16, 1.76, 2.46, bm_lacq)     # upper 2-door cabinet
+    add_box(bm_lacq, X_FRONT, 5.22, 0.0, 11.68, 6.16, 0.04)  # lower shoe shelf base
+    add_box(bm_grey, X_FRONT - 0.005, 5.24, 0.598, X_FRONT + 0.005, 6.14, 0.604)  # drawer split seam
+    add_box(bm_grey, X_FRONT - 0.005, 5.688, 1.76, X_FRONT + 0.005, 5.694, 2.46)  # upper door split seam
+    add_circ_pull_x(X_FRONT - 0.004, 5.69, 0.45)
+    add_circ_pull_x(X_FRONT - 0.004, 5.69, 0.75)
+    add_circ_pull_x(X_FRONT - 0.004, 5.56, 1.88)
+    add_circ_pull_x(X_FRONT - 0.004, 5.82, 1.88)
+    # Sculptural wooden bird + fluted ceramic vase with gypsophila inside open display niche
+    add_lathe(bm_cream_c, 11.42, 5.48, 0.90, [(0.055, 0.0), (0.072, 0.09), (0.064, 0.17), (0.032, 0.23), (0.030, 0.27)], segs=20)
+    add_cyl(bm_walnut, 11.42, 5.86, 0.90, 0.98, 0.035, 0.025, segs=12)
+    add_rotated_box(bm_oak, 11.42, 5.86, 0.98, 1.06, 0.15, 0.04, yaw_deg=25)
+
+    # Tall white pantry doors 1 (Y=6.16..7.06)
+    east_cab_ortho(6.16, 7.06, 0.0, 2.46, bm_lacq)
+    add_box(bm_grey, X_FRONT - 0.005, 6.158, 0.02, X_FRONT + 0.005, 6.164, 2.44)
+    add_box(bm_grey, X_FRONT - 0.005, 6.608, 0.02, X_FRONT + 0.005, 6.614, 2.44)
+    add_circ_pull_x(X_FRONT - 0.004, 6.49, 1.06)
+    add_circ_pull_x(X_FRONT - 0.004, 6.73, 1.06)
+
+    # Appliance column (Y=7.06..7.90): Wine cooler + Microwave + Split AC!
+    east_cab_ortho(7.06, 7.90, 0.0, 2.46, bm_lacq, x_front=11.68)  # back enclosure
+    east_cab_ortho(7.06, 7.12, 0.0, 2.46, bm_lacq)  # south frame stile
+    east_cab_ortho(7.84, 7.90, 0.0, 2.46, bm_lacq)  # north frame stile
+    east_cab_ortho(7.06, 7.90, 0.88, 1.32, bm_lacq) # divider above wine cooler
+    east_cab_ortho(7.06, 7.90, 1.78, 2.04, bm_lacq) # divider above microwave
+    east_cab_ortho(7.06, 7.90, 2.36, 2.46, bm_lacq) # header above AC
+    # Stainless-framed glass wine cooler (Z=0.06..0.88)
+    add_box(bm_black, 11.24, 7.14, 0.08, 11.66, 7.82, 0.86)
+    for wz in [0.24, 0.40, 0.56, 0.72]:
+        add_box(bm_steel, 11.22, 7.18, wz, 11.60, 7.78, wz + 0.012)
+    add_box(bm_steel, 11.19, 7.13, 0.06, 11.23, 7.83, 0.09)
+    add_box(bm_steel, 11.19, 7.13, 0.85, 11.23, 7.83, 0.88)
+    add_box(bm_crystal, 11.20, 7.15, 0.09, 11.22, 7.81, 0.85)
+    # Recessed dark microwave (Z=1.32..1.78)
+    add_box(bm_black, 11.22, 7.14, 1.34, 11.66, 7.82, 1.76)
+    # Recessed split AC unit (Z=2.04..2.36)
+    add_box(bm_white_c, 11.34, 7.14, 2.06, 11.64, 7.82, 2.34, bevel=0.01)
+
+    # Tall white pantry doors 2 (Y=7.90..8.72)
+    east_cab_ortho(7.90, 8.72, 0.0, 2.46, bm_lacq)
+    add_box(bm_grey, X_FRONT - 0.005, 7.898, 0.02, X_FRONT + 0.005, 7.904, 2.44)
+    add_box(bm_grey, X_FRONT - 0.005, 8.308, 0.02, X_FRONT + 0.005, 8.314, 2.44)
+    add_circ_pull_x(X_FRONT - 0.004, 8.19, 1.06)
+    add_circ_pull_x(X_FRONT - 0.004, 8.43, 1.06)
+
+    # Stainless refrigerator recess (Y=8.72..9.56)
+    add_box(bm_steel, 11.15, 8.74, 0.0, 11.82, 9.54, 1.90, bevel=0.008)
+    add_box(bm_black, 11.142, 8.74, 0.78, 11.156, 9.54, 0.80)  # fridge/freezer split
+    add_box(bm_steel_dk, 11.12, 8.80, 0.90, 11.145, 8.825, 1.50)  # vertical handle
+    east_cab_ortho(8.72, 9.56, 1.90, 2.46, bm_lacq)
+
+    # Laundry tall broom pantry (Y=9.56..10.48 — deeper into slanted wedge!)
+    east_cab_ortho(9.56, 10.48, 0.0, 2.46, bm_lacq)
+    add_box(bm_grey, X_FRONT - 0.005, 9.558, 0.02, X_FRONT + 0.005, 9.564, 2.44)
+    add_box(bm_grey, X_FRONT - 0.005, 10.018, 0.02, X_FRONT + 0.005, 10.024, 2.44)
+    add_circ_pull_x(X_FRONT - 0.004, 9.90, 1.06)
+    add_circ_pull_x(X_FRONT - 0.004, 10.14, 1.06)
 
     # Oval White Marble Dining Table (center 9.45, 7.35, 1.18m x 2.04m, H=0.75)
     add_cyl(bm_lacq, 9.45, 7.35, 0.0, 0.72, 0.30, 0.15, segs=28)  # tapered conical pedestal
@@ -1094,9 +1125,12 @@ def build_apartment():
     add_box(bm_lacq, 0.21, 10.90, 0.06, 6.66, 11.44, 0.54)
     add_box(bm_black, 0.21, 10.96, 0.0, 6.66, 11.42, 0.06)
     add_box(bm_terr_furn, 0.21, 10.86, 0.54, 6.66, 11.44, 0.58, bevel=0.005)
-    # Recessed circular pulls along cabinet front
+    # Recessed circular finger-pulls + crisp vertical cabinet door seams (matches 01_photo_13.jpg!)
     for cx_p in [0.75, 1.55, 2.35, 3.15, 3.95, 4.75, 5.55, 6.15]:
-        add_box(bm_grey, cx_p - 0.025, 10.892, 0.43, cx_p + 0.025, 10.902, 0.48)
+        m_cp = Matrix.Translation((cx_p, 10.896, 0.445)) @ Matrix.Rotation(math.pi * 0.5, 4, "X")
+        bmesh.ops.create_cone(bm_grey, cap_ends=True, segments=16, radius1=0.024, radius2=0.024, depth=0.012, matrix=m_cp)
+    for sx_p in [1.15, 1.95, 2.75, 3.55, 4.35, 5.15, 5.85]:
+        add_box(bm_grey, sx_p - 0.003, 10.893, 0.06, sx_p + 0.003, 10.903, 0.54)
     # Sculpted hanging pothos plant on window bench (left of Shot 1 — ZERO rectangular boxes!)
     add_pothos_plant(bm_cream_c, bm_plant, bm_plant_l, 3.42, 11.06, 0.58, trail_vec=(0, -1), n_stems=4, length=0.66)
     # Smooth fluted ivory ceramic bottle vase + airy cloud of delicate baby's breath florets (right of Shot 1!)
@@ -1213,9 +1247,9 @@ def build_apartment():
             add_box(bm_d, w - frame_w, -t * 0.5, 0.0, w, t * 0.5, h)
             add_box(bm_d, 0.0, -t * 0.5, 0.0, w, t * 0.5, frame_w)
             add_box(bm_d, 0.0, -t * 0.5, h - frame_w, w, t * 0.5, h)
-            # Crisp oak lattice grid (spacing ~0.068m, slat 0.015m)
-            step = 0.068
-            slat = 0.015
+            # Crisp airier oak lattice grid (spacing ~0.072m, slat 0.013m — matches 02_photo_9.jpg!)
+            step = 0.072
+            slat = 0.013
             sx = frame_w + step
             while sx < w - frame_w - 0.02:
                 add_box(bm_d, sx - slat * 0.5, -t * 0.40, frame_w, sx + slat * 0.5, t * 0.40, h - frame_w)

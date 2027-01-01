@@ -75,7 +75,7 @@ def _save_normal_from_height(h, name, strength=2.0):
 
 
 def generate_all_textures(force=False):
-    marker = os.path.join(TEX_DIR, "_v3_d5_done")
+    marker = os.path.join(TEX_DIR, "_v4_photo_done")
     if os.path.exists(marker) and not force:
         return
     import numpy as np
@@ -95,7 +95,7 @@ def generate_all_textures(force=False):
     rough = np.full((SP, SP), 0.30, dtype=np.float32)
     fine_noise = _tileable_noise(SP, octaves=4, base_freq=10, seed=101)
     grain_x = _tileable_noise(SP, octaves=3, base_freq=18, seed=102)
-    base_col = np.array([0.62, 0.37, 0.17], dtype=np.float32)
+    base_col = np.array([0.68, 0.43, 0.21], dtype=np.float32)
     for by in range(n_blk):
         for bx in range(n_blk):
             horiz = ((bx + by) % 2) == 0
@@ -104,10 +104,10 @@ def generate_all_textures(force=False):
             for s in range(slats):
                 s0 = int(round(s * sw))
                 s1 = int(round((s + 1) * sw))
-                tint = rng.uniform(0.76, 1.22)
-                red_shift = rng.uniform(-0.04, 0.05)
-                col = np.clip(base_col * tint + np.array([red_shift, red_shift * 0.4, -red_shift * 0.2]), 0.18, 0.85)
-                plank_r = rng.uniform(0.22, 0.38)
+                tint = rng.uniform(0.80, 1.18)
+                red_shift = rng.uniform(-0.03, 0.04)
+                col = np.clip(base_col * tint + np.array([red_shift, red_shift * 0.4, -red_shift * 0.2]), 0.22, 0.88)
+                plank_r = rng.uniform(0.18, 0.30)
                 if horiz:
                     ys, ye, xs, xe = y0 + s0, y0 + s1, x0, x1
                     ly = np.linspace(0, 1, ye - ys)[:, None]
@@ -139,11 +139,11 @@ def generate_all_textures(force=False):
     n1 = _tileable_noise(S, octaves=4, base_freq=4, seed=201)
     n2 = _tileable_noise(S, octaves=3, base_freq=14, seed=202)
     porc = np.zeros((S, S, 3), dtype=np.float32)
-    base_p = np.array([0.78, 0.76, 0.73], dtype=np.float32)
-    v = 0.95 + 0.07 * n1 + 0.025 * (n2 - 0.5)
+    base_p = np.array([0.84, 0.82, 0.79], dtype=np.float32)
+    v = 0.96 + 0.06 * n1 + 0.02 * (n2 - 0.5)
     porc[:] = base_p[None, None, :] * v[:, :, None]
-    ph = 0.78 + 0.05 * n2
-    pr = 0.22 + 0.06 * n1
+    ph = 0.78 + 0.04 * n2
+    pr = 0.14 + 0.06 * n1
     porc[:4, :] *= 0.72; porc[:, :4] *= 0.72; porc[-2:, :] *= 0.78; porc[:, -2:] *= 0.78
     ph[:4, :] = 0.20; ph[:, :4] = 0.20
     pr[:4, :] = 0.78; pr[:, :4] = 0.78
@@ -207,11 +207,11 @@ def generate_all_textures(force=False):
     cn1 = _tileable_noise(S, octaves=4, base_freq=4, seed=401)
     cn2 = _tileable_noise(S, octaves=3, base_freq=14, seed=402)
     cn3 = _tileable_noise(S, octaves=2, base_freq=36, seed=403)
-    c_base = np.array([0.65, 0.63, 0.59], dtype=np.float32)
-    mottle = 0.90 + 0.16 * (cn1 - 0.5) + 0.07 * (cn2 - 0.5) + 0.03 * (cn3 - 0.5)
-    conc = c_base[None, None, :] * mottle[:, :, None]
+    c_base = np.array([0.73, 0.71, 0.67], dtype=np.float32)
+    mottle = 0.92 + 0.15 * (cn1 - 0.5) + 0.07 * (cn2 - 0.5) + 0.03 * (cn3 - 0.5)
+    conc = np.clip(c_base[None, None, :] * mottle[:, :, None], 0.0, 1.0)
     ch = 0.55 + 0.12 * (cn2 - 0.5) + 0.06 * (cn3 - 0.5)
-    cr = 0.78 + 0.10 * cn1
+    cr = 0.74 + 0.10 * cn1
     for bi in range(12):
         bx_ = int(round(bi * S / 12.0))
         conc[:, bx_:min(S, bx_ + 2)] *= 0.95
@@ -249,25 +249,27 @@ def generate_all_textures(force=False):
         _save_normal_from_height(fh, nname, strength=3.4)
         _save_gray(fr, rname)
 
-    make_fluted([0.75, 0.74, 0.71], "concrete_fluted_light.png", "concrete_fluted_light_normal.png", "concrete_fluted_light_rough.png", n_boards=14, groove_mult=0.68, seed=501)
-    make_fluted([0.52, 0.50, 0.46], "concrete_fluted_dark.png", "concrete_fluted_dark_normal.png", "concrete_fluted_dark_rough.png", n_boards=14, groove_mult=0.62, seed=511)
+    make_fluted([0.82, 0.81, 0.78], "concrete_fluted_light.png", "concrete_fluted_light_normal.png", "concrete_fluted_light_rough.png", n_boards=14, groove_mult=0.72, seed=501)
+    make_fluted([0.63, 0.61, 0.57], "concrete_fluted_dark.png", "concrete_fluted_dark_normal.png", "concrete_fluted_dark_rough.png", n_boards=14, groove_mult=0.66, seed=511)
 
-    # 6. Warm Brazilian Freijó Oak (calm straight vertical grain, matte-satin finish)
+    # 6. Warm Brazilian Freijó Oak (calm straight fine-grain vertical veneer — ZERO zebra waviness!)
     wn1 = _tileable_noise(S, octaves=3, base_freq=4, seed=601)
-    wn2 = _tileable_noise(S, octaves=2, base_freq=14, seed=602)
+    wn2 = _tileable_noise(S, octaves=2, base_freq=18, seed=602)
     xs_lin = np.linspace(0, 1, S, dtype=np.float32)[None, :]
     ys_lin = np.linspace(0, 1, S, dtype=np.float32)[:, None]
-    rings = 0.5 + 0.5 * np.sin((xs_lin * 18.0 + wn1 * 1.1 + np.sin(ys_lin * 6.283) * 0.10) * math.pi)
-    cathedral = 0.5 + 0.5 * np.sin((np.hypot((xs_lin - 0.5) * 2.8, (ys_lin - 0.5) * 0.32) * 7.5 + wn1 * 0.85) * math.pi)
-    grain = 0.74 * rings + 0.26 * cathedral
-    w_light = np.array([0.76, 0.58, 0.37], dtype=np.float32)
-    w_dark = np.array([0.62, 0.45, 0.26], dtype=np.float32)
-    wood = w_dark[None, None, :] + (w_light - w_dark)[None, None, :] * grain[:, :, None]
-    wood *= (0.96 + 0.06 * wn2[:, :, None])
-    wh = 0.52 + 0.10 * grain + 0.04 * wn2
-    wr = 0.34 + 0.10 * (1.0 - grain)
+    # Straight fine vertical wood fibers with very subtle organic drift
+    fine_x = _tileable_noise(S, octaves=3, base_freq=32, seed=603)
+    rings = 0.5 + 0.5 * np.sin((xs_lin * 22.0 + wn1 * 0.22 + np.sin(ys_lin * 6.283) * 0.025) * math.pi)
+    fibers = np.mean(fine_x, axis=0, keepdims=True)
+    grain = 0.45 * rings + 0.35 * fibers + 0.20 * wn2
+    w_light = np.array([0.81, 0.64, 0.42], dtype=np.float32)
+    w_dark = np.array([0.68, 0.51, 0.30], dtype=np.float32)
+    wood = np.clip(w_dark[None, None, :] + (w_light - w_dark)[None, None, :] * grain[:, :, None], 0.0, 1.0)
+    wood *= (0.97 + 0.05 * wn1[:, :, None])
+    wh = 0.52 + 0.08 * grain
+    wr = 0.32 + 0.09 * (1.0 - grain)
     _save_rgb(wood, "wood_freijo.png")
-    _save_normal_from_height(wh, "wood_freijo_normal.png", strength=1.2)
+    _save_normal_from_height(wh, "wood_freijo_normal.png", strength=0.8)
     _save_gray(wr, "wood_freijo_rough.png")
 
     # 7. White Veined Paraná Quartzite / Marble (honed luminous sheen)
@@ -289,7 +291,7 @@ def generate_all_textures(force=False):
 
     # 8. Honed Grey Terrazzo Sill
     tn = _tileable_noise(S, octaves=3, base_freq=8, seed=801)
-    terr = np.full((S, S, 3), [0.80, 0.78, 0.75], dtype=np.float32)
+    terr = np.full((S, S, 3), [0.85, 0.83, 0.80], dtype=np.float32)
     terr *= (0.95 + 0.06 * tn[:, :, None])
     t_im = Image.fromarray(np.clip(terr * 255, 0, 255).astype(np.uint8))
     td = ImageDraw.Draw(t_im)
@@ -367,20 +369,20 @@ def generate_all_textures(force=False):
     ]
     for p0, p1, bw_ in branches:
         fd.line([p0, p1], fill=(82, 64, 44, 255), width=bw_)
-    # 340 organic pointed botanical leaves clustered around twigs with sunlit chartreuse tips & emerald inner leaves
+    # 230 airy sunlit botanical leaves leaving ~45% dappled sky gaps!
     leaf_palette = [
-        (78, 112, 42), (96, 134, 48), (118, 152, 56),
-        (142, 172, 64), (160, 184, 72), (64, 96, 36),
+        (108, 148, 54), (128, 166, 62), (148, 184, 72),
+        (168, 198, 84), (192, 210, 96), (92, 130, 48),
     ]
-    for _ in range(360):
-        # Bias toward crown ellipse
+    for _ in range(230):
+        # Bias toward crown ellipse with natural airy gaps
         ang_c = rng.uniform(0, 2 * math.pi)
-        rad_c = (rng.random() ** 0.58) * 410
+        rad_c = (rng.random() ** 0.62) * 430
         lx = 512 + math.cos(ang_c) * rad_c
         ly = 490 + math.sin(ang_c) * rad_c * 0.90
         lang = rng.uniform(0, 2 * math.pi)
-        ll = rng.uniform(44, 96)
-        lw_ = ll * rng.uniform(0.32, 0.44)
+        ll = rng.uniform(38, 84)
+        lw_ = ll * rng.uniform(0.30, 0.42)
         ca, sa = math.cos(lang), math.sin(lang)
         # Curved pointed elliptical leaf polygon
         pts = []
@@ -412,7 +414,7 @@ def generate_all_textures(force=False):
         dx, dy = math.sin(ang), -math.cos(ang)
         nx, ny = math.cos(ang), math.sin(ang)
         w0 = 19
-        gc = (int(rng.integers(76, 128)), int(rng.integers(116, 162)), int(rng.integers(46, 70)), 255)
+        gc = (int(rng.integers(110, 172)), int(rng.integers(148, 198)), int(rng.integers(62, 94)), 255)
         pts = [
             (cx_p - nx * w0, cy_p - ny * w0),
             (cx_p + dx * flen * 0.65 - nx * 13, cy_p + dy * flen * 0.65 - ny * 13),
@@ -575,10 +577,10 @@ def get_material_palette():
     m["terrazzo_sill"] = make_mat("terrazzo_sill", roughness=0.34, tex="terrazzo_sill.png")
     m["cobogo_terracotta"] = make_mat("cobogo_terracotta", roughness=0.72, tex="cobogo_terracotta.png", normal_tex="cobogo_terracotta_normal.png", normal_strength=0.32)
     m["terracotta_plaster"] = make_mat("terracotta_plaster", base_color=(0.76, 0.32, 0.16, 1.0), roughness=0.80)
-    m["plaster_white"] = make_mat("plaster_white", base_color=(0.90, 0.88, 0.84, 1.0), roughness=0.86)
-    m["plaster_ceiling"] = make_mat("plaster_ceiling", base_color=(0.92, 0.90, 0.87, 1.0), roughness=0.88)
-    m["lacquer_white"] = make_mat("lacquer_white", base_color=(0.89, 0.87, 0.83, 1.0), roughness=0.30)
-    m["window_alum"] = make_mat("window_alum", base_color=(0.86, 0.85, 0.82, 1.0), roughness=0.30, metallic=0.25)
+    m["plaster_white"] = make_mat("plaster_white", base_color=(0.94, 0.925, 0.895, 1.0), roughness=0.86)
+    m["plaster_ceiling"] = make_mat("plaster_ceiling", base_color=(0.96, 0.948, 0.925, 1.0), roughness=0.88)
+    m["lacquer_white"] = make_mat("lacquer_white", base_color=(0.93, 0.915, 0.885, 1.0), roughness=0.28)
+    m["window_alum"] = make_mat("window_alum", base_color=(0.90, 0.89, 0.86, 1.0), roughness=0.28, metallic=0.22)
     m["glass_clear"] = make_mat("glass_clear", base_color=(0.86, 0.92, 0.94, 1.0), roughness=0.04, alpha=0.12)
     m["glass_shower"] = make_mat("glass_shower", base_color=(0.82, 0.92, 0.89, 1.0), roughness=0.04, alpha=0.14)
     m["mirror"] = make_mat("mirror", base_color=(0.92, 0.93, 0.94, 1.0), roughness=0.02, metallic=1.0)
@@ -623,4 +625,4 @@ def get_material_palette():
 
 if __name__ == "__main__":
     generate_all_textures(force=True)
-    print("Generated _v3_d5 textures:", sorted(os.listdir(TEX_DIR)))
+    print("Generated _v4_photo textures:", sorted(os.listdir(TEX_DIR)))

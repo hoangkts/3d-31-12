@@ -2,7 +2,7 @@ import os
 import numpy as np
 import bpy
 
-LM_SCALE = 2.5
+LM_SCALE = 3.5
 LM_DIR = "/Volumes/Hoangnt/DEV/3Dapartment/web/public/lightmaps"
 
 
@@ -35,17 +35,20 @@ def masked_bilateral_smooth(rgb, sigma_color=0.12, passes=2):
 for fname in sorted(os.listdir(LM_DIR)):
     if not fname.endswith(".hdr"):
         continue
-    # Keep 360° interior HDRIs untouched for Three.js RGBELoader!
-    if fname.startswith("env_"):
-        print(f"KEPT HDRI: {fname}")
-        continue
     hdr_path = os.path.join(LM_DIR, fname)
     png_path = os.path.join(LM_DIR, fname[:-4] + ".png")
     img = bpy.data.images.load(hdr_path, check_existing=False)
     w, h = img.size
     arr = np.array(img.pixels[:], dtype=np.float32).reshape((h, w, 4))
 
-    if fname.startswith("ao_"):
+    if fname.startswith("env_"):
+        # Soft-tonemapped equirectangular IBL PNG (compatible everywhere, zero RGBELoader errors!)
+        rgb = np.clip(arr[:, :, :3], 0.0, 20.0)
+        tm = rgb / (1.0 + rgb)
+        out_data = linear_to_srgb(tm)
+        p50 = float(np.median(out_data))
+        tag = "ENV"
+    elif fname.startswith("ao_"):
         # Pure linear [0..1] crevice AO grayscale
         rgb = np.clip(arr[:, :, :3], 0.0, 1.0)
         rgb_clean = masked_bilateral_smooth(rgb, sigma_color=0.14, passes=1)

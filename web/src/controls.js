@@ -29,9 +29,10 @@ export function buildColliders(spec) {
 
     // Major solid furniture obstacles (leaves clear walking paths >= 0.80m!)
     [3.48, 0.18, 10.50, 0.60],       // Living low bookshelf
-    [5.10, 4.92, 9.10, 5.38],        // Floating concrete bar
+    [4.55, 4.78, 9.10, 5.20],       // Floating concrete bar (clears Bath 06 south wall)
     [5.15, 2.35, 7.45, 3.85],        // Living modular sofa
     [6.92, 5.42, 7.59, 9.15],        // Kitchen west counter run
+    [11.16, 5.20, 12.60, 10.50],     // Orthogonal tall kitchen cabinetry wedge
     [6.92, 9.36, 7.56, 11.34],       // Laundry counter & washer
     [8.86, 6.33, 10.04, 8.37],       // Oval dining table
     [0.21, 10.86, 6.66, 11.44],      // Master window-seat cabinet
@@ -101,22 +102,50 @@ function resolveCircleVsSegment(px, py, r, seg) {
 }
 
 export class WalkControls {
-  constructor(camera, domElement, colliders, doorManager) {
+  constructor(camera, domElement, colliders, doorManager, opts = {}) {
     this.camera = camera;
     this.dom = domElement;
     this.colliders = colliders;
     this.doorManager = doorManager;
+    this.onTap = opts.onTap || null;
+    this.onPinchZoom = opts.onPinchZoom || null;
     this.enabled = true;
     this.locked = false;
     this.dragging = false;
     this.lastX = 0;
     this.lastY = 0;
+    this.mouseDownPos = null;
     this.yaw = 0;
     this.pitch = 0;
     this.keys = new Set();
+    this.moveInput = { x: 0, y: 0 };
+    this.lookInput = { x: 0, y: 0 };
+    this.activeTouches = new Map();
+    this.pinchDist = 0;
+    this.wasPinching = false;
 
     camera.rotation.order = 'YXZ';
     this._bindEvents();
+  }
+
+  setMoveInput(x, y) {
+    const mag = Math.hypot(x, y);
+    if (mag > 1) {
+      x /= mag;
+      y /= mag;
+    }
+    this.moveInput.x = x;
+    this.moveInput.y = y;
+  }
+
+  setLookInput(x, y) {
+    const mag = Math.hypot(x, y);
+    if (mag > 1) {
+      x /= mag;
+      y /= mag;
+    }
+    this.lookInput.x = x;
+    this.lookInput.y = y;
   }
 
   _bindEvents() {
@@ -134,12 +163,20 @@ export class WalkControls {
         this.dragging = true;
         this.lastX = e.clientX;
         this.lastY = e.clientY;
+        this.mouseDownPos = { x: e.clientX, y: e.clientY };
         if (!this.locked && this.dom.requestPointerLock) {
           try { this.dom.requestPointerLock(); } catch {}
         }
       }
     });
-    window.addEventListener('mouseup', () => { this.dragging = false; });
+    window.addEventListener('mouseup', (e) => {
+      if (this.dragging && !this.locked && this.mouseDownPos && this.onTap) {
+        const dist = Math.hypot(e.clientX - this.mouseDownPos.x, e.clientY - this.mouseDownPos.y);
+        if (dist < 6) this.onTap(e.clientX, e.clientY);
+      }
+      this.dragging = false;
+      this.mouseDownPos = null;
+    });
     window.addEventListener('mousemove', (e) => {
       if (!this.enabled) return;
       const sens = 0.0022;
@@ -157,6 +194,73 @@ export class WalkControls {
         this.camera.rotation.set(this.pitch, this.yaw, 0);
       }
     });
+
+    // Touch viewport handlers (tap doors, optional fallback drag look, pinch zoom)
+    this.dom.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        this.activeTouches.set(t.identifier, {
+          id: t.identifier,
+          startX: t.clientX,
+          startY: t.clientY,
+          lastX: t.clientX,
+          lastY: t.clientY,
+          moved: 0,
+          startTime: performance.now(),
+        });
+      }
+      if (this.activeTouches.size >= 2) {
+        const [a, b] = this.activeTouches.values();
+        this.pinchDist = Math.hypot(b.lastX - a.lastX, b.lastY - a.lastY);
+        this.wasPinching = true;
+      } else if (this.activeTouches.size === 1) {
+        this.wasPinching = false;
+      }
+    }, { passive: false });
+
+    this.dom.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (!this.enabled) return;
+      for (const t of e.changedTouches) {
+        const st = this.activeTouches.get(t.identifier);
+        if (!st) continue;
+        const dx = t.clientX - st.lastX;
+        const dy = t.clientY - st.lastY;
+        st.moved += Math.hypot(dx, dy);
+        st.lastX = t.clientX;
+        st.lastY = t.clientY;
+        if (this.activeTouches.size === 1) {
+          const touchSens = 0.0040;
+          this.yaw += dx * touchSens;
+          this.pitch = clamp(this.pitch + dy * touchSens, -1.25, 1.25);
+          this.camera.rotation.set(this.pitch, this.yaw, 0);
+        }
+      }
+      if (this.activeTouches.size >= 2) {
+        const [a, b] = this.activeTouches.values();
+        const d = Math.hypot(b.lastX - a.lastX, b.lastY - a.lastY);
+        if (this.pinchDist > 0 && this.onPinchZoom) {
+          this.onPinchZoom(-(d - this.pinchDist) * 0.085);
+        }
+        this.pinchDist = d;
+        this.wasPinching = true;
+      }
+    }, { passive: false });
+
+    const onTouchFinish = (e, isCancel) => {
+      for (const t of e.changedTouches) {
+        const st = this.activeTouches.get(t.identifier);
+        this.activeTouches.delete(t.identifier);
+        if (!isCancel && st && !this.wasPinching && this.activeTouches.size === 0
+            && st.moved < 12 && (performance.now() - st.startTime) < 350 && this.onTap) {
+          this.onTap(t.clientX, t.clientY);
+        }
+      }
+      if (this.activeTouches.size < 2) this.pinchDist = 0;
+      if (this.activeTouches.size === 0) this.wasPinching = false;
+    };
+    this.dom.addEventListener('touchend', (e) => onTouchFinish(e, false), { passive: false });
+    this.dom.addEventListener('touchcancel', (e) => onTouchFinish(e, true), { passive: false });
   }
 
   setPose(posVec3, targetVec3) {
@@ -169,18 +273,41 @@ export class WalkControls {
 
   update(dt) {
     if (!this.enabled) return;
-    let f = 0, r = 0;
-    if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) f += 1;
-    if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) f -= 1;
-    if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) r += 1;
-    if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) r -= 1;
-    if (f === 0 && r === 0) return;
+    const stepDt = Math.min(dt, 0.05);
 
-    const speed = (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')) ? 3.8 : 2.3;
+    // Right joystick continuous camera look (runs before movement)
+    const lx = this.lookInput.x;
+    const ly = this.lookInput.y;
+    if (Math.abs(lx) > 0.03 || Math.abs(ly) > 0.03) {
+      const curve = (v) => Math.sign(v) * Math.pow(Math.abs(v), 1.45);
+      const yawSpeed = 1.95;
+      const pitchSpeed = 1.35;
+      this.yaw -= curve(lx) * yawSpeed * stepDt;
+      this.pitch = clamp(this.pitch + curve(ly) * pitchSpeed * stepDt, -1.25, 1.25);
+      this.camera.rotation.set(this.pitch, this.yaw, 0);
+    }
+
+    let kf = 0, kr = 0;
+    if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) kf += 1;
+    if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) kf -= 1;
+    if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) kr += 1;
+    if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) kr -= 1;
+
+    const f = kf + this.moveInput.y;
+    const r = kr + this.moveInput.x;
+    const rawMag = Math.hypot(f, r);
+    if (rawMag < 0.04) return;
+
+    const hasKey = kf !== 0 || kr !== 0;
+    const mag = hasKey ? 1.0 : Math.min(1.0, rawMag);
+    const isSprint = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
+    const baseSpeed = isSprint ? 3.8 : (!hasKey && mag > 0.85 ? 2.9 : 2.3);
+    const speed = baseSpeed * mag;
+
     const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
     const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
     const move = forward.multiplyScalar(f).add(right.multiplyScalar(r));
-    if (move.lengthSq() > 0) move.normalize().multiplyScalar(speed * Math.min(dt, 0.05));
+    if (move.lengthSq() > 0) move.normalize().multiplyScalar(speed * stepDt);
 
     // Convert to Blender plan XY for exact collision math
     let bx = this.camera.position.x + move.x;

@@ -8,16 +8,17 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { b2t } from './cameras.js';
 import { buildColliders, WalkControls } from './controls.js';
 import { DoorManager } from './doors.js';
-import { HudUI } from './ui.js';
+import { detectTouchMode, HudUI } from './ui.js';
 
 const params = new URLSearchParams(window.location.search);
 const initialShot = Math.max(0, Math.min(6, parseInt(params.get('shot') || '0', 10) || 0));
 const initialMood = ['day', 'dusk', 'night'].includes(params.get('mood')) ? params.get('mood') : 'day';
 const showHud = params.get('hud') !== '0';
+const isTouch = detectTouchMode();
 
 const wrap = document.getElementById('canvas-wrap');
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 // D5-style AgX filmic tone mapping (silky highlights, natural architectural saturation!)
@@ -60,7 +61,8 @@ const sunLight = new THREE.DirectionalLight(0xfff4e0, 0.45);
 sunLight.position.set(14, 18, 22);
 sunLight.target.position.set(7.0, 1.2, -5.5);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(2048, 2048);
+const shadowSize = isTouch ? 1024 : 2048;
+sunLight.shadow.mapSize.set(shadowSize, shadowSize);
 sunLight.shadow.camera.left = -10;
 sunLight.shadow.camera.right = 10;
 sunLight.shadow.camera.top = 10;
@@ -77,10 +79,12 @@ const hemiLight = new THREE.HemisphereLight(0xd4e6ff, 0x7c6f5e, 0.12);
 scene.add(hemiLight);
 
 // Subtle warm D5 post-processing pipeline: RenderPass -> UnrealBloomPass -> OutputPass (AgX) -> D5GradePass
+const supportsHalfFloatRT = renderer.capabilities.isWebGL2
+  && (renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float'));
 const renderTarget = new THREE.WebGLRenderTarget(
   window.innerWidth * renderer.getPixelRatio(),
   window.innerHeight * renderer.getPixelRatio(),
-  { type: THREE.HalfFloatType },
+  supportsHalfFloatRT ? { type: THREE.HalfFloatType } : {},
 );
 const composer = new EffectComposer(renderer, renderTarget);
 composer.addPass(new RenderPass(scene, camera));
@@ -194,6 +198,8 @@ const state = {
   doors: null,
   ui: null,
   ultraMode: true,
+  baseFov: 50,
+  zoomOffset: 0,
   mood: initialMood,
   shot: initialShot,
   shellMainMats: [],
@@ -226,31 +232,32 @@ function applyMood(mood) {
   }
 
   if (mood === 'day') {
-    skyUniforms.uTop.value.setHex(0x4182c4);
-    skyUniforms.uHorizon.value.setHex(0xd7e8f8);
-    skyUniforms.uBottom.value.setHex(0x88997c);
-    scene.fog.color.setHex(0xd7e8f8);
-    scene.fog.density = 0.0009;
-    sunLight.color.setHex(0xfff4e0);
-    sunLight.intensity = 0.45;
+    skyUniforms.uTop.value.setHex(0x5b9cd8);
+    skyUniforms.uHorizon.value.setHex(0xe8f2fc);
+    skyUniforms.uBottom.value.setHex(0x9fb08b);
+    scene.fog.color.setHex(0xe4effa);
+    scene.fog.density = 0.0007;
+    sunLight.color.setHex(0xfff5e4);
+    sunLight.intensity = 0.55;
     sunLight.position.set(14, 18, 22);
-    hemiLight.color.setHex(0xd4e6ff);
-    hemiLight.groundColor.setHex(0x867865);
+    hemiLight.color.setHex(0xdcebff);
+    hemiLight.groundColor.setHex(0x8a7a66);
     hemiLight.intensity = 0.14;
-    scene.environmentIntensity = 0.90;
-    renderer.toneMappingExposure = 1.28;
-    bloomPass.threshold = 1.05;
-    bloomPass.strength = 0.12;
-    gradePass.uniforms.uContrast.value = 1.04;
-    gradePass.uniforms.uSaturation.value = 1.06;
+    scene.environmentIntensity = 0.58;
+    renderer.toneMappingExposure = 0.96;
+    bloomPass.threshold = 1.12;
+    bloomPass.strength = 0.08;
+    gradePass.uniforms.uContrast.value = 1.12;
+    gradePass.uniforms.uSaturation.value = 1.14;
+    gradePass.uniforms.uVignette.value = 0.12;
     if (state.filmMat) state.filmMat.emissiveIntensity = 1.35;
-    if (state.bulbMat) state.bulbMat.emissiveIntensity = 0.8;
+    if (state.bulbMat) state.bulbMat.emissiveIntensity = 0.9;
     if (state.kledMat) state.kledMat.emissiveIntensity = 1.8;
-    state.doorOakMats.forEach((m) => { m.emissive.setHex(0x462d16); m.emissiveIntensity = 0.34; });
-    state.doorWhiteMats.forEach((m) => { m.emissive.setHex(0x524f49); m.emissiveIntensity = 0.22; });
-    state.cityCanopyMats.forEach((m) => { m.emissive.setHex(0x3a4d1e); m.emissiveIntensity = 0.72; });
-    state.cityCobogoMats.forEach((m) => { m.emissive.setHex(0x6e4f42); m.emissiveIntensity = 0.76; });
-    state.cityMats.forEach((m) => { m.emissive.setHex(0x353532); m.emissiveIntensity = 0.42; });
+    state.doorOakMats.forEach((m) => { m.emissive.setHex(0x462a12); m.emissiveIntensity = 0.24; });
+    state.doorWhiteMats.forEach((m) => { m.emissive.setHex(0x524e48); m.emissiveIntensity = 0.16; });
+    state.cityCanopyMats.forEach((m) => { m.emissive.setHex(0x465e1e); m.emissiveIntensity = 0.48; });
+    state.cityCobogoMats.forEach((m) => { m.emissive.setHex(0x7c5c4b); m.emissiveIntensity = 0.62; });
+    state.cityMats.forEach((m) => { m.emissive.setHex(0x44423d); m.emissiveIntensity = 0.36; });
   } else if (mood === 'dusk') {
     skyUniforms.uTop.value.setHex(0x1f2858);
     skyUniforms.uHorizon.value.setHex(0xf2863e);
@@ -263,20 +270,21 @@ function applyMood(mood) {
     hemiLight.color.setHex(0x6a6aa0);
     hemiLight.groundColor.setHex(0x422a20);
     hemiLight.intensity = 0.07;
-    scene.environmentIntensity = 0.72;
-    renderer.toneMappingExposure = 1.38;
-    bloomPass.threshold = 0.82;
-    bloomPass.strength = 0.22;
-    gradePass.uniforms.uContrast.value = 1.07;
-    gradePass.uniforms.uSaturation.value = 1.10;
+    scene.environmentIntensity = 0.65;
+    renderer.toneMappingExposure = 1.24;
+    bloomPass.threshold = 0.84;
+    bloomPass.strength = 0.20;
+    gradePass.uniforms.uContrast.value = 1.09;
+    gradePass.uniforms.uSaturation.value = 1.12;
+    gradePass.uniforms.uVignette.value = 0.12;
     if (state.filmMat) state.filmMat.emissiveIntensity = 2.0;
     if (state.bulbMat) state.bulbMat.emissiveIntensity = 3.8;
     if (state.kledMat) state.kledMat.emissiveIntensity = 4.2;
-    state.doorOakMats.forEach((m) => { m.emissive.setHex(0x361c0c); m.emissiveIntensity = 0.24; });
-    state.doorWhiteMats.forEach((m) => { m.emissive.setHex(0x36261a); m.emissiveIntensity = 0.16; });
-    state.cityCanopyMats.forEach((m) => { m.emissive.setHex(0x1c1a14); m.emissiveIntensity = 0.28; });
-    state.cityCobogoMats.forEach((m) => { m.emissive.setHex(0x8c4224); m.emissiveIntensity = 0.85; });
-    state.cityMats.forEach((m) => { m.emissive.setHex(0x281c20); m.emissiveIntensity = 0.24; });
+    state.doorOakMats.forEach((m) => { m.emissive.setHex(0x361c0c); m.emissiveIntensity = 0.22; });
+    state.doorWhiteMats.forEach((m) => { m.emissive.setHex(0x36261a); m.emissiveIntensity = 0.14; });
+    state.cityCanopyMats.forEach((m) => { m.emissive.setHex(0x1c1a14); m.emissiveIntensity = 0.24; });
+    state.cityCobogoMats.forEach((m) => { m.emissive.setHex(0x8c4224); m.emissiveIntensity = 0.78; });
+    state.cityMats.forEach((m) => { m.emissive.setHex(0x281c20); m.emissiveIntensity = 0.20; });
   } else {
     // TRUE MOODY LUXURY D5 NIGHT INTERIOR
     skyUniforms.uTop.value.setHex(0x040712);
@@ -288,33 +296,36 @@ function applyMood(mood) {
     hemiLight.color.setHex(0x1c2640);
     hemiLight.groundColor.setHex(0x140e0a);
     hemiLight.intensity = 0.04;
-    scene.environmentIntensity = 0.55;
-    renderer.toneMappingExposure = 1.48;
-    bloomPass.threshold = 0.70;
-    bloomPass.strength = 0.28;
-    gradePass.uniforms.uContrast.value = 1.09;
-    gradePass.uniforms.uSaturation.value = 1.08;
+    scene.environmentIntensity = 0.50;
+    renderer.toneMappingExposure = 1.38;
+    bloomPass.threshold = 0.72;
+    bloomPass.strength = 0.26;
+    gradePass.uniforms.uContrast.value = 1.11;
+    gradePass.uniforms.uSaturation.value = 1.10;
+    gradePass.uniforms.uVignette.value = 0.12;
     if (state.filmMat) state.filmMat.emissiveIntensity = 2.6;
     if (state.bulbMat) state.bulbMat.emissiveIntensity = 5.2;
     if (state.kledMat) state.kledMat.emissiveIntensity = 5.6;
-    state.doorOakMats.forEach((m) => { m.emissive.setHex(0x221409); m.emissiveIntensity = 0.22; });
-    state.doorWhiteMats.forEach((m) => { m.emissive.setHex(0x201812); m.emissiveIntensity = 0.14; });
-    state.cityCanopyMats.forEach((m) => { m.emissive.setHex(0x030504); m.emissiveIntensity = 0.08; });
-    state.cityCobogoMats.forEach((m) => { m.emissive.setHex(0x18100c); m.emissiveIntensity = 0.16; });
-    state.cityMats.forEach((m) => { m.emissive.setHex(0x0b0e18); m.emissiveIntensity = 0.12; });
+    state.doorOakMats.forEach((m) => { m.emissive.setHex(0x221409); m.emissiveIntensity = 0.20; });
+    state.doorWhiteMats.forEach((m) => { m.emissive.setHex(0x201812); m.emissiveIntensity = 0.12; });
+    state.cityCanopyMats.forEach((m) => { m.emissive.setHex(0x030504); m.emissiveIntensity = 0.06; });
+    state.cityCobogoMats.forEach((m) => { m.emissive.setHex(0x18100c); m.emissiveIntensity = 0.14; });
+    state.cityMats.forEach((m) => { m.emissive.setHex(0x0b0e18); m.emissiveIntensity = 0.10; });
   }
 
+  const lmIntensity = mood === 'day' ? 2.65 : (mood === 'dusk' ? 3.2 : 3.6);
+  const aoStrength = mood === 'day' ? 0.55 : 0.42;
   for (const m of state.shellMainMats) {
-    if (useMain) { m.lightMap = useMain; m.lightMapIntensity = 2.5; }
-    if (state.ao.shell_main) { m.aoMap = state.ao.shell_main; m.aoMapIntensity = 0.65; }
+    if (useMain) { m.lightMap = useMain; m.lightMapIntensity = lmIntensity; }
+    if (state.ao.shell_main) { m.aoMap = state.ao.shell_main; m.aoMapIntensity = aoStrength; }
     m.needsUpdate = true;
   }
   for (const m of state.shellDetailMats) {
-    if (useDetail) { m.lightMap = useDetail; m.lightMapIntensity = 2.5; m.needsUpdate = true; }
+    if (useDetail) { m.lightMap = useDetail; m.lightMapIntensity = lmIntensity; m.needsUpdate = true; }
   }
   for (const m of state.furnMainMats) {
-    if (useFurn) { m.lightMap = useFurn; m.lightMapIntensity = 2.5; }
-    if (state.ao.furn_main) { m.aoMap = state.ao.furn_main; m.aoMapIntensity = 0.65; }
+    if (useFurn) { m.lightMap = useFurn; m.lightMapIntensity = lmIntensity; }
+    if (state.ao.furn_main) { m.aoMap = state.ao.furn_main; m.aoMapIntensity = aoStrength; }
     m.needsUpdate = true;
   }
 }
@@ -327,12 +338,27 @@ function renderFrame() {
   }
 }
 
+function computeEffectiveFov(baseFov, aspect) {
+  if (aspect >= 1.0) return baseFov;
+  const targetHfov = THREE.MathUtils.degToRad(62);
+  const minVfov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(targetHfov / 2) / Math.max(aspect, 0.45)));
+  return Math.min(76, Math.max(baseFov, minVfov));
+}
+
+function updateCameraProjection() {
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  camera.aspect = aspect;
+  camera.fov = THREE.MathUtils.clamp(computeEffectiveFov(state.baseFov, aspect) + state.zoomOffset, 32, 78);
+  camera.updateProjectionMatrix();
+}
+
 function goToShot(idx) {
   if (!state.spec || !state.controls) return;
   const cam = state.spec.photo_cameras[idx] || state.spec.photo_cameras[0];
   state.shot = idx;
-  camera.fov = cam.fov || 50;
-  camera.updateProjectionMatrix();
+  state.baseFov = cam.fov || 50;
+  state.zoomOffset = 0;
+  updateCameraProjection();
   state.controls.setPose(b2t(...cam.pos), b2t(...cam.target));
   if (state.ui) state.ui.setActiveShot(idx);
 }
@@ -372,10 +398,11 @@ async function init() {
   const caches = { main: new Map(), detail: new Map(), furn: new Map() };
   const DETAIL_NAMES = new Set(['Shell_Cobogos', 'Shell_WindowFrames_Tracks']);
   const PHYS_PRESETS = {
-    Shell_Floor_Parquet: { clearcoat: 0.30, clearcoatRoughness: 0.24, envMapIntensity: 0.72 },
-    Shell_Floor_Porcelain: { clearcoat: 0.20, clearcoatRoughness: 0.24, envMapIntensity: 0.65 },
-    Shell_Floor_Hydraulic: { clearcoat: 0.14, clearcoatRoughness: 0.32, envMapIntensity: 0.45 },
-    Furn_Marble_Parana: { clearcoat: 0.42, clearcoatRoughness: 0.14, envMapIntensity: 0.95 },
+    Shell_Floor_Parquet: { clearcoat: 0.48, clearcoatRoughness: 0.18, envMapIntensity: 1.05 },
+    Shell_Floor_Porcelain: { clearcoat: 0.38, clearcoatRoughness: 0.16, envMapIntensity: 1.15 },
+    Shell_Floor_Hydraulic: { clearcoat: 0.22, clearcoatRoughness: 0.26, envMapIntensity: 0.62 },
+    Furn_Marble_Parana: { clearcoat: 0.48, clearcoatRoughness: 0.12, envMapIntensity: 1.10 },
+    Furn_Lacquer_White: { clearcoat: 0.18, clearcoatRoughness: 0.24, envMapIntensity: 0.38 },
     Furn_Chairs_BoucleRust: { sheen: 0.80, sheenRoughness: 0.68, envMapIntensity: 0.08 },
     Furn_Fabric_OatLinen: { sheen: 0.70, sheenRoughness: 0.72, envMapIntensity: 0.08 },
     Furn_Rugs_Cream: { sheen: 0.65, sheenRoughness: 0.78, envMapIntensity: 0.06 },
@@ -478,7 +505,20 @@ async function init() {
 
   const colliders = buildColliders(spec);
   state.doors = new DoorManager(spec, unitGltf.scene);
-  state.controls = new WalkControls(camera, renderer.domElement, colliders, state.doors);
+  state.controls = new WalkControls(camera, renderer.domElement, colliders, state.doors, {
+    onTap: (clientX, clientY) => {
+      state.ui?.closeMobileMenu();
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ndcY = -(((clientY - rect.top) / rect.height) * 2 - 1);
+      const tappedDoor = state.doors.pickDoorAtNdc(ndcX, ndcY, camera);
+      if (tappedDoor) state.doors.toggle(tappedDoor);
+    },
+    onPinchZoom: (deltaFov) => {
+      state.zoomOffset = THREE.MathUtils.clamp(state.zoomOffset + deltaFov, -20, 22);
+      updateCameraProjection();
+    },
+  });
   state.ui = new HudUI(spec, {
     onSelectShot: (i) => goToShot(i),
     onSelectMood: (m) => applyMood(m),
@@ -486,6 +526,11 @@ async function init() {
     onToggleQuality: () => {
       state.ultraMode = !state.ultraMode;
       return state.ultraMode;
+    },
+    onMoveJoystick: (x, y) => state.controls.setMoveInput(x, y),
+    onLookJoystick: (x, y) => state.controls.setLookInput(x, y),
+    onInteractDoor: () => {
+      if (state.doors.hoveredDoor) state.doors.toggle(state.doors.hoveredDoor);
     },
   });
   state.ui.setVisible(showHud);
@@ -503,13 +548,14 @@ async function init() {
   renderer.domElement.addEventListener('click', () => {
     if (state.controls.locked && state.doors.hoveredDoor) state.doors.toggle(state.doors.hoveredDoor);
   });
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
+  const handleResize = () => {
+    updateCameraProjection();
     renderer.setSize(window.innerWidth, window.innerHeight);
     composer.setSize(window.innerWidth, window.innerHeight);
     bloomPass.resolution.set(window.innerWidth, window.innerHeight);
-  });
+  };
+  window.addEventListener('resize', handleResize);
+  window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
 
   applyMood(initialMood);
   goToShot(initialShot);
@@ -527,6 +573,10 @@ async function init() {
   };
   window.__VARDA_DEBUG__ = () => ({
     camBlenderXY: [camera.position.x, -camera.position.z],
+    fov: Number(camera.fov.toFixed(2)),
+    yaw: Number(state.controls.yaw.toFixed(4)),
+    pitch: Number(state.controls.pitch.toFixed(4)),
+    isTouch: state.ui.isTouch,
     muxarabiYawDeg: state.doors.doors.filter((d) => d.spec.name.startsWith('Door_Muxarabi_')).map((d) => Math.round(THREE.MathUtils.radToDeg(d.obj.rotation.y))),
   });
   window.__VARDA_TEST_WALK__ = (bx0, by0, targetX, targetY, steps = 40) => {

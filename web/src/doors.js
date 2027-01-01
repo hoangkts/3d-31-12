@@ -93,6 +93,20 @@ export class DoorManager {
     }
   }
 
+  pickDoorAtNdc(ndcX, ndcY, camera, maxDistance = 4.8) {
+    this.raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
+    const meshes = this.doors.map((d) => d.obj);
+    const hits = this.raycaster.intersectObjects(meshes, true);
+    if (!hits.length || hits[0].distance > maxDistance) return null;
+    let cur = hits[0].object;
+    while (cur) {
+      const found = this.doors.find((d) => d.obj === cur);
+      if (found) return found;
+      cur = cur.parent;
+    }
+    return null;
+  }
+
   getClosedColliderSegments() {
     const segs = [];
     for (const d of this.doors) {
