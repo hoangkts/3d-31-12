@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#141210" />
+  <title>Varda Apartment — SQS 105 Brasília · 3D Walkthrough</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c9623b'/%3E%3Crect x='7' y='7' width='8' height='8' rx='1' fill='%23f4efe6'/%3E%3Crect x='17' y='7' width='8' height='8' rx='1' fill='%23f4efe6'/%3E%3Crect x='7' y='17' width='8' height='8' rx='1' fill='%23f4efe6'/%3E%3Crect x='17' y='17' width='8' height='8' rx='1' fill='%23f4efe6'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-BSJfgD3t.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bv-Hm-wL.css">
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div id="loading-overlay">
+    <div class="loader-card">
+      <div class="loader-eyebrow">SQS 105 · BRASÍLIA · 1961 / 2025</div>
+      <h1>Apartamento Varda</h1>
+      <p id="loading-status">Loading architectural geometry &amp; lightmaps…</p>
+      <div class="loader-bar"><div id="loading-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div class="hud-top-left">
+      <div class="brand-line">ESQUADRA ARQUITETOS · 2025</div>
+      <div class="title-line">Apartamento Varda</div>
+      <div class="meta-line">
+        <span id="room-label">01 · Sala de estar</span>
+        <span class="dot hide-xs">·</span>
+        <span class="hide-xs">3º Andar (+9.2m)</span>
+        <span class="dot">·</span>
+        <span id="compass-label">NE 45°</span>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="mood-group" role="group" aria-label="Time of day">
+        <button data-mood="day" class="mood-btn active">Day</button>
+        <button data-mood="dusk" class="mood-btn">Dusk</button>
+        <button data-mood="night" class="mood-btn">Night</button>
+      </div>
+      <button id="btn-mobile-menu" class="pill-btn mobile-only" aria-label="Menu" aria-expanded="false">☰</button>
+      <div id="actions-drawer" class="desktop-actions">
+        <button id="btn-quality" class="pill-btn active" title="Toggle Ultra (D5 Post + AO + Bloom) vs Fast">Ultra (D5)</button>
+        <button id="btn-compare" class="pill-btn" title="Toggle listing photo comparison">Compare Photo</button>
+        <button id="btn-muxarabi" class="pill-btn" title="Toggle all 4 Muxarabi panels (M)">Muxarabi [M]</button>
+        <button id="btn-minimap" class="pill-btn mobile-only">Minimap</button>
+        <button id="btn-fullscreen" class="pill-btn mobile-only">Fullscreen</button>
+      </div>
+    </div>
+
+    <div id="crosshair"></div>
+    <button type="button" id="door-prompt" class="hidden"><span id="door-prompt-hint" class="desktop-only">Press <kbd>E</kbd> or Click — </span><span id="door-prompt-name"></span></button>
+
+    <div id="joy-move" class="mobile-joystick joy-left touch-only" aria-label="Move joystick">
+      <div class="joy-ring">
+        <span class="joy-arrow up">▲</span>
+        <span class="joy-arrow down">▼</span>
+        <span class="joy-arrow left">◀</span>
+        <span class="joy-arrow right">▶</span>
+        <div class="joy-knob" id="joy-move-knob">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div id="joy-look" class="mobile-joystick joy-right touch-only" aria-label="Look joystick">
+      <div class="joy-ring">
+        <span class="joy-arrow up">▲</span>
+        <span class="joy-arrow down">▼</span>
+        <span class="joy-arrow left">◀</span>
+        <span class="joy-arrow right">▶</span>
+        <div class="joy-knob joy-knob-look" id="joy-look-knob">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/>
+            <circle cx="12" cy="12" r="2.8"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div id="compare-panel" class="hidden">
+      <div class="compare-head">
+        <span id="compare-title">Listing Photo — © Joana França / ArchDaily</span>
+        <button id="compare-close">✕</button>
+      </div>
+      <img id="compare-img" src="" alt="ArchDaily reference photo" />
+      <div class="compare-opacity">
+        <span>Overlay</span>
+        <input id="compare-slider" type="range" min="0" max="100" value="100" />
+      </div>
+    </div>
+
+    <div class="hud-bottom-center">
+      <div id="shot-bar" class="shot-bar"></div>
+      <div class="controls-hint desktop-only">Click to look · <kbd>WASD</kbd> walk · <kbd>Shift</kbd> sprint · <kbd>E</kbd> doors · <kbd>M</kbd> muxarabi · <kbd>1–7</kbd> photo spots · <kbd>Esc</kbd> cursor</div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <canvas id="minimap" width="180" height="156"></canvas>
+    </div>
+  </div>
+
+</body>
+</html>

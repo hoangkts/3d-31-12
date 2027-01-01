@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "project": "Varda Apartment (Apartamento Varda)",
+    "architect": "Esquadra Arquitetos (Filipe Monte Serrat, Manuela Dantas)",
+    "year": 2025,
+    "building": "SQS 105 Bloco C (Hélio Uchôa, 1961)",
+    "location": "Asa Sul, Brasília, DF, Brazil",
+    "listed_area_m2": 131.0,
+    "traced_net_carpet_m2": 131.46,
+    "traced_gross_m2": 150.81,
+    "scale_px_per_m": 67.25,
+    "floor_level": 3,
+    "floor_elevation_above_ground_m": 9.2,
+    "pilotis_height_m": 3.2,
+    "lower_floor_height_m": 3.0,
+    "ceiling_height_plaster_m": 2.72,
+    "ceiling_height_concrete_m": 2.95,
+    "coord_system": {
+      "blender": "Z-up; X=SE->NW (0..13.84), Y=NE_front->SW_cobogo (0..11.79), Z=up (0=unit floor)",
+      "threejs": "Y-up via export_yup=True; (tx,ty,tz)=(bx,bz,-by)",
+      "front_facade_true_bearing_deg": 44.63,
+      "rear_cobogo_true_bearing_deg": 224.63,
+      "left_gable_true_bearing_deg": 134.63,
+      "right_party_wall_true_bearing_deg": 314.63
+    },
+    "osm_anchor": {
+      "osm_id": 1527358029,
+      "name": "SQS 105 Bloco C (NE wing, SE end unit)",
+      "origin_lat": -15.810598,
+      "origin_lon": -47.897008,
+      "wing_end_x_m": 65.94,
+      "slab_bearing_deg": -45.37
+    }
+  },
+  "outer_bounds": {
+    "x_min": 0.0,
+    "x_max": 13.84,
+    "y_min": 0.0,
+    "y_max": 11.79,
+    "slanted_wall_bottom": [11.67, 3.63],
+    "slanted_wall_top": [12.98, 11.79]
+  },
+  "rooms": [
+    { "id": "01", "name": "Sala de estar", "floor_mat": "taco_parquet", "ceiling_z": 2.72, "bounds": [3.48, 0.18, 10.65, 5.18], "polygon": [[3.48, 0.18], [10.65, 0.18], [10.65, 3.63], [11.67, 3.63], [11.92, 5.18], [3.48, 5.18]] },
+    { "id": "02", "name": "Cozinha", "floor_mat": "porcelain_kitchen", "ceiling_z": 2.95, "bounds": [6.92, 5.18, 12.1, 9.15], "polygon": [[6.92, 5.18], [11.92, 5.18], [12.56, 9.15], [6.92, 9.15]] },
+    { "id": "03", "name": "Área de serviço", "floor_mat": "porcelain_kitchen", "ceiling_z": 2.95, "bounds": [6.92, 9.15, 12.75, 11.42], "polygon": [[6.92, 9.15], [12.56, 9.15], [12.92, 11.42], [6.92, 11.42]] },
+    { "id": "04", "name": "Escritório", "floor_mat": "taco_parquet", "ceiling_z": 2.72, "bounds": [10.65, 0.18, 13.68, 3.48] },
+    { "id": "05", "name": "Hall", "floor_mat": "taco_parquet", "ceiling_z": 2.72, "bounds": [2.50, 5.18, 4.35, 7.45] },
+    { "id": "06", "name": "Banheiro social", "floor_mat": "hydraulic_brasilia", "ceiling_z": 2.72, "bounds": [4.45, 5.30, 6.38, 7.35] },
+    { "id": "07", "name": "Quarto de hóspedes", "floor_mat": "taco_parquet", "ceiling_z": 2.72, "bounds": [0.28, 0.18, 3.32, 5.18] },
+    { "id": "08", "name": "Suíte", "floor_mat": "taco_parquet", "ceiling_z": 2.72, "bounds": [0.21, 7.50, 6.66, 11.42] },
+    { "id": "09", "name": "Banheiro da suíte", "floor_mat": "hydraulic_brasilia", "ceiling_z": 2.72, "bounds": [0.21, 5.36, 2.33, 7.72] }
+  ],
+  "column": {
+    "center": [6.70, 1.45],
+    "radius": 0.24,
+    "z_min": 0.0,
+    "z_max": 2.72
+  },
+  "doors": [
+    { "name": "Door_Muxarabi_0", "label": "Muxarabi Panel 1", "type": "pivot", "hinge": [10.65, 0.34, 0.0], "width": 0.78, "height": 2.70, "thickness": 0.045, "closed_yaw_deg": 90, "open_yaw_deg": 22, "default_open": true },
+    { "name": "Door_Muxarabi_1", "label": "Muxarabi Panel 2", "type": "pivot", "hinge": [10.65, 1.14, 0.0], "width": 0.78, "height": 2.70, "thickness": 0.045, "closed_yaw_deg": 90, "open_yaw_deg": 22, "default_open": true },
+    { "name": "Door_Muxarabi_2", "label": "Muxarabi Panel 3", "type": "pivot", "hinge": [10.65, 1.94, 0.0], "width": 0.78, "height": 2.70, "thickness": 0.045, "closed_yaw_deg": 90, "open_yaw_deg": 22, "default_open": true },
+    { "name": "Door_Muxarabi_3", "label": "Muxarabi Panel 4", "type": "pivot", "hinge": [10.65, 2.74, 0.0], "width": 0.78, "height": 2.70, "thickness": 0.045, "closed_yaw_deg": 90, "open_yaw_deg": 28, "default_open": true },
+    { "name": "Door_GuestRoom", "label": "Guest Bedroom Door", "type": "swing", "hinge": [3.32, 5.25, 0.0], "width": 0.80, "height": 2.15, "thickness": 0.04, "closed_yaw_deg": 180, "open_yaw_deg": 270, "default_open": false },
+    { "name": "Door_MasterSuite", "label": "Master Suite Door", "type": "swing", "hinge": [2.52, 7.45, 0.0], "width": 0.76, "height": 2.15, "thickness": 0.04, "closed_yaw_deg": 0, "open_yaw_deg": 90, "default_open": false },
+    { "name": "Door_BathSocial", "label": "Social Bathroom Door", "type": "swing", "hinge": [4.44, 6.08, 0.0], "width": 0.68, "height": 2.15, "thickness": 0.04, "closed_yaw_deg": 90, "open_yaw_deg": 180, "default_open": false },
+    { "name": "Door_BathSuite_Slide", "label": "Suite Bathroom Pocket Door", "type": "slide", "origin": [1.15, 7.79, 0.0], "width": 0.70, "height": 2.15, "thickness": 0.04, "slide_vec": [-0.66, 0.0, 0.0], "default_open": true },
+    { "name": "Door_Laundry_Slide", "label": "Laundry Glass Door", "type": "slide", "origin": [7.65, 9.32, 0.0], "width": 1.05, "height": 2.40, "thickness": 0.03, "slide_vec": [0.0, 1.05, 0.0], "default_open": false },
+    { "name": "Door_MainEntry", "label": "Main Entrance Door", "type": "swing", "hinge": [11.71, 3.74, 0.0], "width": 0.86, "height": 2.18, "thickness": 0.045, "closed_yaw_deg": 80.8, "open_yaw_deg": 170.8, "default_open": false },
+    { "name": "Door_ServiceEntry", "label": "Service Entrance Door", "type": "swing", "hinge": [12.82, 10.65, 0.0], "width": 0.78, "height": 2.15, "thickness": 0.045, "closed_yaw_deg": 80.8, "open_yaw_deg": 170.8, "default_open": false }
+  ],
+  "photo_cameras": [
+    {
+      "id": 0,
+      "name": "Bar & Kitchen",
+      "ref_file": "refs/shot0.jpg",
+      "room": "01 / 02",
+      "pos": [8.45, 1.55, 1.24],
+      "target": [8.55, 9.50, 1.26],
+      "fov": 50
+    },
+    {
+      "id": 1,
+      "name": "Master Cobogó",
+      "ref_file": "refs/shot1.jpg",
+      "room": "08",
+      "pos": [4.68, 7.62, 1.18],
+      "target": [4.68, 11.75, 1.22],
+      "fov": 48
+    },
+    {
+      "id": 2,
+      "name": "Muxarabi",
+      "ref_file": "refs/shot2.jpg",
+      "room": "01 / 04",
+      "pos": [7.50, 2.75, 1.18],
+      "target": [11.35, 0.85, 1.06],
+      "fov": 54
+    },
+    {
+      "id": 3,
+      "name": "Bar & View",
+      "ref_file": "refs/shot3.jpg",
+      "room": "02 / 01",
+      "pos": [8.35, 5.80, 1.22],
+      "target": [8.45, 0.30, 1.12],
+      "fov": 48
+    },
+    {
+      "id": 4,
+      "name": "Cinema Wall",
+      "ref_file": "refs/shot4.jpg",
+      "room": "01",
+      "pos": [10.95, 1.75, 1.22],
+      "target": [3.50, 2.85, 1.24],
+      "fov": 46
+    },
+    {
+      "id": 5,
+      "name": "Kitchen",
+      "ref_file": "refs/shot5.jpg",
+      "room": "02",
+      "pos": [10.65, 7.25, 1.18],
+      "target": [6.95, 7.25, 1.24],
+      "fov": 46
+    },
+    {
+      "id": 6,
+      "name": "Social Bath",
+      "ref_file": "refs/shot6.jpg",
+      "room": "06",
+      "pos": [4.54, 6.46, 1.22],
+      "target": [6.36, 6.32, 1.08],
+      "fov": 60
+    }
+  ]
+}
